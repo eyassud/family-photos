@@ -111,23 +111,25 @@ Signed-in pages share one layout built from `SidebarProvider`, `Sidebar` (`colla
 
 | Route | Purpose |
 | --- | --- |
-| `/` | Redirects to `/photos`, or `/login` when signed out |
+| `/` | Redirects to `/app/photos`, or `/login` when signed out |
 | `/login`, `/signup` | Account access |
-| `/photos` | The user's own photos |
-| `/photos/[photoId]` | One photo and its details |
-| `/families` | Families the user belongs to |
-| `/families/[familyId]` | Photos shared with a family, and its members |
-| `/settings` | Profile and appearance |
+| `/app/photos` | The user's own photos |
+| `/app/photos/[photoId]` | One photo and its details |
+| `/app/families` | Families the user belongs to |
+| `/app/families/[familyId]` | Photos shared with a family, and its members |
+| `/app/settings` | Profile and appearance |
+
+Everything under `/app` requires login. See [auth.md](auth.md).
 
 ### Login and signup
 
 A centered `Card` on a plain background, with the app name above it.
 
-- **Fields:** `FieldGroup` with a `Field`, `FieldLabel` and `Input` for each. Signup adds Name and a `FieldDescription`: "Use at least 8 characters."
+- **Fields:** `FieldGroup` with a `Field`, `FieldLabel` and `Input` for each. Signup adds Name and a `FieldDescription`: "Use at least 15 characters."
 - **Password:** `InputGroup` with an `InputGroupButton` labelled "Show password" or "Hide password".
 - **Submit:** full-width `Button size="lg"`. While sending, disable it and show a `Spinner` next to the label.
 - **Failed login:** a destructive `Alert` above the form: "Email or password is incorrect." Never say which one was wrong.
-- **Footer:** a link to the other form.
+- **Footer:** a link to the other form. There is no password reset, so don't add a "Forgot password?" link.
 
 This replaces everything in `components/auth/`, including the photo illustration. Keep three existing behaviors: `method="post"`, clearing the form when the route is hidden, and masking the password again when the route is hidden.
 
@@ -260,9 +262,8 @@ Destructive actions therefore use the `default` button with a specific label, su
 
 1. **Focus ring and input border contrast.** The default theme misses the 3:1 target. The fix is to change the `--ring` and `--input` values in the generated theme, but that goes against the "no custom CSS" rule. Until this is decided, the app can't claim full WCAG 2.2 AA.
 2. **Adding family members.** There is no invitation model, so the Members dialog has no Add action yet.
-3. **Password reset.** Not planned yet, so login has no "Forgot password?" link.
-4. **HEIC and HEIF photos.** Uploads allow them, but most browsers can't display them. The server needs to create a JPEG or WebP copy.
-5. **Maximum upload size.** Needed for validation and help text.
+3. **HEIC and HEIF photos.** Uploads allow them, but most browsers can't display them. The server needs to create a JPEG or WebP copy.
+4. **Maximum upload size.** Needed for validation and help text.
 
 ## 13. Done checklist
 

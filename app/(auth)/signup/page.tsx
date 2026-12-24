@@ -27,8 +27,8 @@ export default function SignupPage() {
         />
         <PasswordField
           autoComplete="new-password"
-          minLength={8}
-          hint="Use at least 8 characters."
+          minLength={15}
+          hint="Use at least 15 characters."
         />
       </AuthForm>
       <p className="mt-6 text-sm text-zinc-600 dark:text-zinc-400">

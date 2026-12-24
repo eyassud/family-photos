@@ -8,7 +8,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Before writing or changing any code, list the files in `docs/`, read every one relevant to the task, and follow them. If a request conflicts with a doc, or the doc leaves a needed decision open, ask before implementing.
 
+- `docs/ai-workflow.md`: read before any code change. Propose a plan and wait for explicit approval before writing code.
 - `docs/ui.md`: read before any work on pages, components, styling, forms or user-facing text.
+- `docs/auth.md`: read before any work on login, sessions, routes under `/app`, Server Actions, route handlers or `lib/data/`.
 
 When adding a file to `docs/`, add it to this list.
 
