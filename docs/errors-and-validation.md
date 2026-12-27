@@ -66,7 +66,7 @@ export const signupInput = z.object({
   // Never trimmed: spaces are part of the password.
   password: z
     .string({ error: "Enter a password." })
-    .min(15, { error: "Use at least 15 characters for your password." })
+    .min(5, { error: "Use at least 5 characters for your password." })
     .max(128, { error: "Use 128 characters or fewer for your password." }),
 });
 ```
@@ -392,7 +392,7 @@ Return a status code and, at most, a short plain message.
 | Situation | Write | Not |
 | --- | --- | --- |
 | Missing field | Enter a family name. | Required |
-| Too short | Use at least 15 characters for your password. | String must contain at least 15 character(s) |
+| Too short | Use at least 5 characters for your password. | String must contain at least 5 character(s) |
 | Failed login | Email or password is incorrect. | User not found |
 | Email in use | An account with this email already exists. | E11000 duplicate key error |
 | File too large | beach.jpg is too large. Choose a photo of 1 MB or less. | 413 Payload Too Large |

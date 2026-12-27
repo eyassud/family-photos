@@ -319,7 +319,8 @@ In production, also:
 ### Passwords
 
 - Hash with Argon2id using at least 19 MiB of memory, 2 passes and 1 thread (the OWASP minimum).
-- Accept 15 to 128 characters, spaces included. Don't trim passwords or require particular character types.
+- Accept 5 to 128 characters, spaces included. Don't trim passwords or require particular character types.
+- **Review the 5-character minimum before launch.** It was lowered from 15 on 27 December 2026 by the project owner's decision. Passwords this short are easy to guess, and quick to crack if the database leaks.
 - Never log a password, hash or session token, or return one from a function outside the login code.
 
 ### Signup
@@ -456,5 +457,5 @@ Test with two accounts, A and B:
 - [ ] `/api/auth/session` returns only the user ID and expiry time.
 - [ ] After 5 failed logins, the right password is refused from that IP address but works from another.
 - [ ] The same limit applies through `/api/auth/callback/credentials`.
-- [ ] Signup rejects a 14-character password, even when the browser's check is bypassed.
+- [ ] Signup rejects a 4-character password, even when the browser's check is bypassed.
 - [ ] `npm run lint` and `npm run build` pass.

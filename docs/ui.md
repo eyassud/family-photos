@@ -125,7 +125,7 @@ Everything under `/app` requires login. See [auth.md](auth.md).
 
 A centered `Card` on a plain background, with the app name above it.
 
-- **Fields:** `FieldGroup` with a `Field`, `FieldLabel` and `Input` for each. Signup adds Name and a `FieldDescription`: "Use at least 15 characters."
+- **Fields:** `FieldGroup` with a `Field`, `FieldLabel` and `Input` for each. Signup adds Name and a `FieldDescription`: "Use at least 5 characters."
 - **Password:** `InputGroup` with an `InputGroupButton` labelled "Show password" or "Hide password".
 - **Submit:** full-width `Button size="lg"`. While sending, disable it and show a `Spinner` next to the label.
 - **Failed login:** a destructive `Alert` above the form: "Email or password is incorrect." Never say which one was wrong.
