@@ -59,3 +59,10 @@ routing.md file Prompt
 
 Create a routing.md file in /docs that explains how routing is done in a Next.js application using the App Router. All routing should follow Next.js conventions and best practices, with clear, predictable folder and route naming based on resources and features. Assume that all routes under /app/* are protected and can only be accessed by authenticated users, with route protection enforced through Next.js middleware/proxy
     
+errors-and-validation.md file Prompt
+
+Create an errors-and-validation.md file in /docs that explains how errors and validations are handled in a production ready Next.js application. Errors should be presented in a clear, user-friendly way without exposing technical details or stack traces, using Shadcdn Alert components for all visible error messages. All input validation should be handled consistently with Zod, following best practices
+
+security.md file Prompt
+
+Create a security.md file in /docs that documents security best practices for this project, with strong emphasis on never hardcoding secret keys, API tokens, or credentials, never committing environment variables to GitHub, and never exposing sensitive data in client-side code or logs. Explain proper environment variable management, secret storage, and safe deployment practices

@@ -255,21 +255,28 @@ export async function getPhoto(photoId: unknown) {
   };
 }
 
-export async function updateCaption(photoId: unknown, caption: unknown) {
+export async function updateCaption(
+  photoId: unknown,
+  caption: unknown,
+): Promise<ActionResult> {
   const viewerId = await requireViewerId();
-  const input = z
-    .object({ photoId: objectId, caption: z.string().trim().max(2000) })
-    .safeParse({ photoId, caption });
-  if (!input.success) return false;
+  const id = objectId.safeParse(photoId);
+  if (!id.success) return failed("This photo is no longer available.");
+  const input = captionInput.safeParse({ caption });
+  if (!input.success) return invalid(input.error);
 
   await connectToDatabase();
   const result = await PhotoModel.updateOne(
-    { _id: input.data.photoId, ownerId: viewerId },
+    { _id: id.data, ownerId: viewerId },
     { $set: { caption: input.data.caption } },
   );
-  return result.matchedCount === 1;
+  return result.matchedCount === 1
+    ? { ok: true }
+    : failed("This photo is no longer available.");
 }
 ```
+
+`ActionResult`, `failed`, `invalid` and schemas such as `captionInput` are described in [errors-and-validation.md](errors-and-validation.md).
 
 - **Put ownership in the write's own filter.** Don't load a document, compare owners, then write by `_id` alone.
 - **Validate that IDs are strings.** Server Action arguments can be objects, and `{ "$ne": null }` used as an ID would match other documents.
@@ -316,7 +323,7 @@ For a duplicate email, show "An account with this email already exists." This re
 
 ```ts
 // app/(auth)/actions.ts
-export async function login(_state: string | null, formData: FormData) {
+export async function login(formData: FormData): Promise<ActionResult> {
   try {
     await signIn("credentials", {
       email: formData.get("email"),
@@ -325,13 +332,15 @@ export async function login(_state: string | null, formData: FormData) {
     });
   } catch (error) {
     if (error instanceof AuthError) {
-      return error.type === "CredentialsSignin"
-        ? "Email or password is incorrect."
-        : "Something went wrong. Try again.";
+      if (error.type === "CredentialsSignin") {
+        return failed("Email or password is incorrect.");
+      }
+      logError("login", error);
+      return failed("Something went wrong on our side. Try again.");
     }
     throw error; // A successful login redirects by throwing.
   }
-  return null;
+  return { ok: true };
 }
 ```
 

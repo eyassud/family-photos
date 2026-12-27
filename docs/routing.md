@@ -38,10 +38,12 @@ Update this table whenever a route is added, renamed or removed.
 
 ```text
 proxy.ts                        Protects /app/*
+instrumentation.ts              Reports uncaught server errors
 app/
 ├── layout.tsx                  Root layout: <html>, fonts, providers
 ├── page.tsx                    /
 ├── not-found.tsx               Any URL that matches no route
+├── error.tsx                   Errors in public pages and the app shell
 ├── global-error.tsx            Errors in the root layout
 ├── (auth)/                     Group: not part of the URL
 │   ├── layout.tsx              Shared login and signup layout
@@ -200,7 +202,7 @@ Open dialogs, unsaved text and anything private stay out of the URL.
 
 - **Layouts:** put data such as the sidebar's family list inside its own `<Suspense>`. An `error.tsx` doesn't catch errors from the layout beside it.
 - **Loading:** `loading.tsx` replaces the whole page. `<Suspense>` lets the title appear at once and only the data wait.
-- **Errors:** show an `Alert` with a Try again button that calls the `retry` prop. Never show `error.message`. Log `error.digest`, which matches the entry in the server logs.
+- **Errors:** show an `Alert` with a Try again button that calls the `retry` prop. Never show `error.message`. See [errors-and-validation.md](errors-and-validation.md#7-page-errors).
 - **Not found:** call `notFound()` both when something doesn't exist and when the user may not see it. `app/app/not-found.tsx` then shows one message inside the app shell. A URL that matches no route at all shows `app/not-found.tsx`, even under `/app`.
 - **Status codes:** a missing photo's page responds with 200, not 404, because the shell has already been sent. This is expected. Route handlers return real status codes.
 
@@ -246,7 +248,7 @@ export async function GET(
 | After logout | `window.location.replace("/login")`, to clear pages kept in memory |
 | An old URL that has moved | `redirects` in `next.config.ts` |
 
-- **`redirect()` and `notFound()` work by throwing.** Call them outside `try`/`catch`, or the error is swallowed.
+- **`redirect()` and `notFound()` work by throwing.** Call them outside `try`/`catch`, or the error is swallowed. Where that isn't possible, use `unstable_rethrow` as in [errors-and-validation.md](errors-and-validation.md#unexpected-errors-in-actions).
 - **After a change, call `refresh()`** from `next/cache` in the Server Action so the current page shows it. If the item was deleted, redirect to its list instead: `redirect("/app/photos")`.
 - **Leave `prefetch` alone.** By default a link loads the page's shared shell in advance, which contains no private data here.
 - **Pages are hidden, not removed, after navigation.** Close dialogs and clear passwords as described in [ui.md](ui.md#10-nextjs-behavior).

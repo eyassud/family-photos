@@ -328,9 +328,9 @@ Don't do this for files that vary by user, change while the app runs, are very l
 Use `after()` for logging, notifications and cleanup, so nobody waits for them.
 
 ```ts
-const saved = await updateCaption(photoId, caption);
-if (saved) after(() => logEvent("caption-updated"));
-return saved;
+const result = await updateCaption(photoId, caption);
+if (result.ok) after(() => logEvent("caption-updated"));
+return result;
 ```
 
 `after()` runs even if the response fails or redirects.
