@@ -279,6 +279,7 @@ export async function uploadPhotoAction(
 - **With more than one server, set the same `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` on all of them.** Otherwise, one server can't read action references made by another.
 - **A page left open during a deployment may call an action that no longer exists.** `submit` shows a message that suggests reloading.
 - **A lost connection doesn't mean nothing was saved.** The change may have worked before the reply was lost. Edits and deletes are safe to repeat, but a repeated create can make a duplicate.
+- **Keep `logging.serverFunctions` set to `false`** in `next.config.ts`. Otherwise `npm run dev` prints every action's arguments, including passwords.
 - **Don't log input.** Record what happened and the user's ID, as `logEvent` does.
 
 ## 9. Done checklist

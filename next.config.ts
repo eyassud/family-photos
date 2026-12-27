@@ -16,6 +16,9 @@ if (process.env.NODE_ENV === "production") {
 
 const nextConfig: NextConfig = {
   headers: () => [{ source: "/:path*", headers: securityHeaders }],
+  // Development logs would otherwise print every Server Action's arguments,
+  // including passwords.
+  logging: { serverFunctions: false },
   experimental: {
     agentFeedback: true,
   },

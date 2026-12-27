@@ -249,6 +249,7 @@ export async function GET(
 | An old URL that has moved | `redirects` in `next.config.ts` |
 
 - **`redirect()` and `notFound()` work by throwing.** Call them outside `try`/`catch`, or the error is swallowed. Where that isn't possible, use `unstable_rethrow` as in [errors-and-validation.md](errors-and-validation.md#unexpected-errors-in-actions).
+- **A page that only redirects exports `instant = false`**, as `/` and `/app` do. Otherwise development mode reports that it has no instant UI to check.
 - **After a change, call `refresh()`** from `next/cache` in the Server Action so the current page shows it. If the item was deleted, redirect to its list instead: `redirect("/app/photos")`.
 - **Leave `prefetch` alone.** By default a link loads the page's shared shell in advance, which contains no private data here.
 - **Pages are hidden, not removed, after navigation.** Close dialogs and clear passwords as described in [ui.md](ui.md#10-nextjs-behavior).
