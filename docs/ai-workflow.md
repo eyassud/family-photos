@@ -57,9 +57,9 @@ If the user explicitly says to skip the plan for a task, skip it for that task o
 
 ### Step 5: Check
 
-- Run `npm run lint` and `npm run build`.
+- Run `npm test`, `npm run lint` and `npm run build`.
 - Carry out the checks in the plan, and the done checklist in each relevant doc.
-- There is no test runner, so describe how the change was tested by hand.
+- Unit tests cover isolated logic only ([testing.md](testing.md)). Describe how everything else was tested by hand.
 
 ### Step 6: Report
 

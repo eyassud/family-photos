@@ -81,7 +81,7 @@ Generate a responsive navbar that shows the current logged in user profile with 
 
 Sub Agent Prompt:
 
-This sub agent is responsible for writing and validating unit tests for the application after feature development is completed. Its goal is to ensure that newly added or modified functionality works correctly in isolation.
+create subagent is responsible for writing and validating unit tests for the application after feature development is completed. Its goal is to ensure that newly added or modified functionality works correctly in isolation.
 
 The agent should analyze the changes in the current feature branch, understand the feature logic, and create appropriate unit tests for utilities, services, helpers, and other isolated logic.
 

@@ -11,7 +11,16 @@ export function logError(source: string, error: unknown) {
     name: details?.name ?? typeof error,
     code: details && "code" in details ? details.code : undefined,
     digest: details && "digest" in details ? details.digest : undefined,
-    // The first lines repeat the message, so keep only the locations.
-    stack: details?.stack?.split("\n").filter((line) => /^\s+at /.test(line)),
+    stack: details && locations(details),
   });
+}
+
+// Matches "at save (/app/file.js:1:2)" and "at JSON.parse (<anonymous>)".
+const LOCATION = /^\s+at .*(:\d+:\d+\)?|\((<anonymous>|native|index \d+)\))$/;
+
+/** The stack's code locations, without the message it starts with. */
+function locations({ message, stack = "" }: Error): string[] {
+  const start = stack.indexOf(message);
+  const trace = start < 0 ? stack : stack.slice(start + message.length);
+  return trace.split("\n").filter((line) => LOCATION.test(line));
 }

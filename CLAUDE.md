@@ -15,6 +15,7 @@ Before writing or changing any code, list the files in `docs/`, read every one r
 - `docs/data-mutations.md`: read before any work that creates, changes or deletes data, including Server Actions, forms and uploads.
 - `docs/routing.md`: read before adding, renaming, linking or protecting routes, or changing `proxy.ts`.
 - `docs/best-practices.md`: read before writing or reviewing components, data fetching, Server Actions or route handlers.
+- `docs/testing.md`: read before writing or changing unit tests.
 
 When adding a file to `docs/`, add it to this list.
 
@@ -25,13 +26,16 @@ npm run dev      # dev server at http://localhost:3000
 npm run build    # production build (also typechecks)
 npm run lint     # ESLint over the whole repo; `npm run lint -- <path>` for one file
 
+npm test                             # unit tests, once
+npm test -- lib/app-path.test.ts     # one test file
+
 npm run db:indexes  # create MongoDB collections and indexes; run once per environment and after index changes
 
 # Typecheck only. typegen generates the global route types (e.g. LayoutProps<"/">) that tsc needs
 npx next typegen && npx tsc --noEmit
 ```
 
-No test runner is configured.
+Unit tests use Vitest and sit beside the code they test. The `unit-tester` agent writes them, only when the user asks for it by name.
 
 ## Current state
 

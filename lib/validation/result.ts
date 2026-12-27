@@ -11,9 +11,10 @@ export function failed(message: string, field?: string): Failure {
 
 /** Turns a Zod error into problems, keeping the first for each field. */
 export function invalid(error: ZodError): Failure {
-  const byField = new Map<string, Problem>();
+  const byField = new Map<string | undefined, Problem>();
   for (const issue of error.issues) {
-    const field = String(issue.path[0] ?? "");
+    // No path means the problem is with the whole input.
+    const field = issue.path.length > 0 ? String(issue.path[0]) : undefined;
     if (!byField.has(field)) {
       byField.set(field, { field, message: issue.message });
     }

@@ -385,10 +385,14 @@ import { LoginAttemptModel } from "@/lib/db/models/login-attempt";
 
 const WINDOW_MS = 15 * 60 * 1000;
 
-/** Counts one attempt. Returns false once `limit` is passed in this window. */
-export async function countAttempt(name: string, limit: number) {
+/** Counts one attempt. Returns false once `limit` is passed in its window. */
+export async function countAttempt(
+  name: string,
+  limit: number,
+  at = Date.now(),
+) {
   await connectToDatabase();
-  const window = Math.floor(Date.now() / WINDOW_MS);
+  const window = Math.floor(at / WINDOW_MS);
   const attempt = await LoginAttemptModel.findOneAndUpdate(
     { key: attemptKey(name, window) },
     {
@@ -400,10 +404,10 @@ export async function countAttempt(name: string, limit: number) {
   return attempt.count <= limit;
 }
 
-/** Takes back an attempt that turned out to be a successful login. */
-export async function uncountAttempt(name: string) {
+/** Takes back a successful login. `at` is the time it was counted. */
+export async function uncountAttempt(name: string, at: number) {
   await connectToDatabase();
-  const window = Math.floor(Date.now() / WINDOW_MS);
+  const window = Math.floor(at / WINDOW_MS);
   await LoginAttemptModel.updateOne(
     { key: attemptKey(name, window) },
     { $inc: { count: -1 } },
@@ -419,14 +423,16 @@ function attemptKey(name: string, window: number) {
 ```
 
 - **Check limits inside `verifyCredentials`, not in the login action.** `/api/auth/callback/credentials` also accepts logins and skips the action.
-- Count each login limit before checking the password, so attempts sent at the same time can't slip through. Count them in the order above and stop at the first one passed. Otherwise one person's blocked attempts would use up the email's limit and lock out its owner everywhere. After a successful login, call `uncountAttempt` for each, so only failures count.
+- Count each login limit before checking the password, so attempts sent at the same time can't slip through. Count them in the order above and stop at the first one passed. Otherwise one person's blocked attempts would use up the email's limit and lock out its owner everywhere. After a successful login, call `uncountAttempt` for each, so only failures count. Pass both functions the same time, because the 15-minute window can end during a login.
 - Over the limit, return `null` without checking the password. The person sees the usual "Email or password is incorrect."
 - The `LoginAttempt` model has `key`, `count` and `expiresAt`. It needs a unique index on `key`, a TTL index on `expiresAt`, and the same plugins as the other models, with `key` as its scope. Add it to `scripts/create-indexes.ts`.
 - Take the IP address from `x-forwarded-for` on the `request` passed to `authorize`. In production, the host's proxy must set that header itself, or anyone can fake it.
 
 ### Logout
 
-Call `signOut({ redirect: false })` in a Server Action, then load `/login` from the browser with `window.location.replace("/login")`. The full page load matters: Next.js keeps visited pages in memory, and the next person could otherwise see them.
+In a Server Action, read the session token from the cookie with `getToken`, delete that session, then call `signOut({ redirect: false })`. NextAuth's `signOut` hides a failure to delete the session, which would leave a copied cookie working. If deletion fails, keep the cookie and show the error so the person can try again.
+
+Then load `/login` from the browser with `window.location.replace("/login")`. The full page load matters: Next.js keeps visited pages in memory, and the next person could otherwise see them.
 
 ## 7. Production
 

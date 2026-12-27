@@ -71,7 +71,7 @@ export const signupInput = z.object({
 });
 ```
 
-- **Write a message for every rule**, including the type itself. Zod's defaults, such as "Invalid input: expected string", are technical.
+- **Write a message for every rule**, including the type itself and the whole object, as in `lib/validation/users.ts`. Zod's defaults, such as "Invalid input: expected string", are technical.
 - **Name the field in the message.** Messages are listed together in one `Alert`, so "Too short" alone makes no sense.
 - **Use `safeParse`, not `parse`.** `parse` throws, which turns a typing mistake into an unexpected error.
 - **Use only the parsed result** (`result.data`), never the original input. Zod trims it and drops unknown fields.
@@ -122,9 +122,10 @@ export function failed(message: string, field?: string): Failure {
 
 /** Turns a Zod error into problems, keeping the first for each field. */
 export function invalid(error: ZodError): Failure {
-  const byField = new Map<string, Problem>();
+  const byField = new Map<string | undefined, Problem>();
   for (const issue of error.issues) {
-    const field = String(issue.path[0] ?? "");
+    // No path means the problem is with the whole input.
+    const field = issue.path.length > 0 ? String(issue.path[0]) : undefined;
     if (!byField.has(field)) {
       byField.set(field, { field, message: issue.message });
     }
@@ -419,12 +420,22 @@ export function logError(source: string, error: unknown) {
     name: details?.name ?? typeof error,
     code: details && "code" in details ? details.code : undefined,
     digest: details && "digest" in details ? details.digest : undefined,
-    stack: details?.stack?.split("\n").filter((line) => /^\s+at /.test(line)),
+    stack: details && locations(details),
   });
+}
+
+// Matches "at save (/app/file.js:1:2)" and "at JSON.parse (<anonymous>)".
+const LOCATION = /^\s+at .*(:\d+:\d+\)?|\((<anonymous>|native|index \d+)\))$/;
+
+/** The stack's code locations, without the message it starts with. */
+function locations({ message, stack = "" }: Error): string[] {
+  const start = stack.indexOf(message);
+  const trace = start < 0 ? stack : stack.slice(start + message.length);
+  return trace.split("\n").filter((line) => LOCATION.test(line));
 }
 ```
 
-- **Leave out `error.message`.** MongoDB's duplicate-key message contains the person's email, and Mongoose's validation messages can contain what they typed. The first line of `stack` repeats the message, so only the `at …` lines are kept.
+- **Leave out `error.message`.** MongoDB's duplicate-key message contains the person's email, and Mongoose's validation messages can contain what they typed. `stack` starts with the message, so remove it and keep only lines that end in a code location.
 - **Report uncaught server errors** from `onRequestError` in `instrumentation.ts`, by calling `logError(context.routePath, error)`. Don't log its `request` argument: the headers contain the session cookie.
 - **Errors caught by our own code never reach `onRequestError`**, which is why `runAction` logs them itself. Route handlers with a `catch` must do the same.
 - **Never log** form data, passwords, tokens, emails or captions.

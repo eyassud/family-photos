@@ -63,8 +63,9 @@ export async function verifyCredentials(
     [`login-ip:${ip}`, 20],
     [`login-email:${email}`, 50],
   ];
+  const now = Date.now();
   for (const [name, limit] of limits) {
-    if (!(await countAttempt(name, limit))) {
+    if (!(await countAttempt(name, limit, now))) {
       logEvent("login-limited");
       return null;
     }
@@ -86,7 +87,7 @@ export async function verifyCredentials(
   }
 
   // Only failed attempts count towards the limits.
-  await Promise.all(limits.map(([name]) => uncountAttempt(name)));
+  await Promise.all(limits.map(([name]) => uncountAttempt(name, now)));
   logEvent("login", id);
   return { id };
 }
@@ -94,7 +95,11 @@ export async function verifyCredentials(
 let dummyHash: Promise<string> | undefined;
 
 function getDummyHash(): Promise<string> {
-  return (dummyHash ??= hash(randomBytes(32), HASH_OPTIONS));
+  dummyHash ??= hash(randomBytes(32), HASH_OPTIONS).catch((error) => {
+    dummyHash = undefined; // Let the next login try again.
+    throw error;
+  });
+  return dummyHash;
 }
 
 function isDuplicateKey(error: unknown): boolean {
