@@ -147,7 +147,7 @@ A `Dialog` opened from the header.
 
 1. **Choose:** a labelled `Input type="file"` with `multiple` and `accept` set from `PHOTO_MIME_TYPES`. A `FieldDescription` lists the formats and says "Up to 1 MB per photo."
 2. **Share:** optional family checkboxes, all unchecked, with "Only you can see photos you don't share."
-3. **Progress:** an `ItemGroup` with one `Item` per file, showing its name, size, status and `Progress`.
+3. **Progress:** an `ItemGroup` with one `Item` per file, showing its name, size and status, with a `Spinner` on the one being sent. One `Progress` above the list counts finished photos: "3 of 8 uploaded".
 
 Check type and size before uploading. Reject photos over 1 MB; don't shrink them automatically. If one file fails, continue with the rest, explain the problem in an `Alert` in the dialog, and offer Retry on that file, unless its type or size was the problem. Finish with a toast: "8 photos uploaded".
 
@@ -197,7 +197,7 @@ Two `Card`s:
 | --- | --- | --- |
 | Page loading | `Skeleton` | Matches the final layout, inside `<Suspense>` |
 | Action running | `Spinner` in the button | Disable the button and keep its label |
-| Upload running | `Progress` | Show real progress for each file |
+| Upload running | `Progress` | Show how many photos have finished |
 | Nothing to show | `Empty` | Say why, and offer the next step |
 | Field error | `Alert` above the form | List every problem and mark each invalid field. Don't use `FieldError` |
 | Form or page error | `Alert` | Say what happened, and offer Try again |
@@ -263,7 +263,6 @@ Destructive actions therefore use the `default` button with a specific label, su
 1. **Focus ring and input border contrast.** The default theme misses the 3:1 target. The fix is to change the `--ring` and `--input` values in the generated theme, but that goes against the "no custom CSS" rule. Until this is decided, the app can't claim full WCAG 2.2 AA.
 2. **Adding family members.** There is no invitation model, so the Members dialog has no Add action yet.
 3. **HEIC and HEIF photos.** Uploads allow them, but most browsers can't display them. The server needs to create a JPEG or WebP copy.
-4. **Upload method.** Photos can be up to 1 MB each (decided on 27 December 2026). Still open is how they are sent, because Server Actions can't report the real progress that the upload screen shows.
 
 ## 13. Done checklist
 

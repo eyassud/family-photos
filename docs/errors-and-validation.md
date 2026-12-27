@@ -40,6 +40,8 @@ export const familyInput = z.object({
     .min(1, { error: "Enter a family name." })
     .max(100, { error: "Use 100 characters or fewer for the family name." }),
 });
+
+export type FamilyInput = z.infer<typeof familyInput>;
 ```
 
 ```ts
@@ -93,13 +95,13 @@ Rules that depend on other data, such as whether a family has room, belong in `l
 | --- | --- | --- |
 | ID from a URL or action | The shared `objectId` schema | Same as not found. No validation message |
 | Query parameter | `z.enum(["full", "thumbnail"]).catch("full")` | Use the default |
-| Checkboxes with one name | `formData.getAll("familyIds")`, then `z.array(objectId).max(20)` | Return a problem |
+| Several choices, such as families | An array in the typed input, checked with `z.array(objectId).max(20)` | Return a problem |
 | Login password | Only that it isn't empty and is at most 128 characters | Never mention the signup rules at login |
 | File | `z.file()` with `.max()` and `.mime()`, then check its contents | Return a problem for that file |
 
 - **Don't trust a file's type.** `.mime()` reads what the browser claims, so the server must also read the image itself.
 - **A photo can be at most 1 MB** (`1024 * 1024` bytes). Keep the number in `lib/validation/limits.ts` as `MAX_PHOTO_BYTES`. Check it in the browser before uploading, and again on the server. Reject larger photos; don't shrink them automatically.
-- **Send one photo per request.** If uploads use Server Actions, raise `experimental.serverActions.bodySizeLimit` slightly, to about `"1.1mb"`. The default is also 1 MB but counts the whole request, so a photo just under the limit would be refused before our own check runs. The upload method is still undecided; see [ui.md](ui.md#12-decisions-needed).
+- **Send one photo per Server Action call**, with the request limit raised to `"1.1mb"`. See [data-mutations.md](data-mutations.md#7-uploading-photos).
 
 ## 4. Returning problems
 
@@ -150,15 +152,15 @@ export async function createFamily(input: unknown): Promise<ActionResult> {
 }
 ```
 
-The action reads the form and passes the result on:
+The action takes typed input, never `FormData`, and passes the result on. See [data-mutations.md](data-mutations.md).
 
 ```ts
 // app/app/families/actions.ts
 "use server";
 
-export async function createFamilyAction(formData: FormData) {
+export async function createFamilyAction(input: FamilyInput) {
   return runAction(async () => {
-    const result = await createFamily({ name: formData.get("name") });
+    const result = await createFamily(input);
     if (result.ok) refresh();
     return result;
   });
@@ -261,9 +263,9 @@ export function CreateFamilyForm({ onCreated }: { onCreated: () => void }) {
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
-    const formData = new FormData(form);
-
-    const input = familyInput.safeParse(Object.fromEntries(formData));
+    const input = familyInput.safeParse(
+      Object.fromEntries(new FormData(form)),
+    );
     if (!input.success) {
       showProblems(form, invalid(input.error).problems);
       return;
@@ -271,7 +273,7 @@ export function CreateFamilyForm({ onCreated }: { onCreated: () => void }) {
 
     setProblems([]);
     startTransition(async () => {
-      const result = await submit(() => createFamilyAction(formData));
+      const result = await submit(() => createFamilyAction(input.data));
       if (result.ok) onCreated();
       else showProblems(form, result.problems);
     });
@@ -335,7 +337,7 @@ export async function submit(
 - **Use `useId` for IDs.** Hidden pages stay in the document, so fixed IDs can clash.
 - **Clear problems when the route is hidden**, in a `useLayoutEffect` cleanup. See [ui.md](ui.md#10-nextjs-behavior).
 
-These shared parts are in `useValidatedForm` in `hooks/use-validated-form.ts`. Use it for every form rather than copying the example.
+These shared parts are in `useValidatedForm` in `hooks/use-validated-form.ts`. Use it for every form rather than copying the example. It passes the parsed, typed input to the action; see [data-mutations.md](data-mutations.md#forms).
 
 ## 7. Page errors
 

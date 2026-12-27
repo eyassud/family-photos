@@ -217,7 +217,7 @@ export async function requireViewerId(): Promise<string> {
 - **The static shell is public.** Nothing private may render outside `<Suspense>`.
 - **Don't cache private data** with `use cache` or `use cache: private`. A wrong key could show it to someone else, and a cached copy outlives the session.
 - **Photo files** are served by a route handler under `/app` that runs the same checks as the photo page, with `Cache-Control: private, no-cache`. Never expose `storageKey` or a permanent public URL.
-- **Change data with Server Actions**, which reject requests from other sites. Route handlers don't, so keep them read-only. If one must change data, compare its `Origin` header with `AUTH_URL`.
+- **Change data with Server Actions**, which reject requests from other sites. Route handlers don't, so keep them read-only. See [data-mutations.md](data-mutations.md).
 
 ## 5. Users and their own data
 
@@ -270,18 +270,18 @@ export async function getPhoto(photoId: unknown) {
 
 export async function updateCaption(
   photoId: unknown,
-  caption: unknown,
+  input: unknown,
 ): Promise<ActionResult> {
   const viewerId = await requireViewerId();
   const id = objectId.safeParse(photoId);
   if (!id.success) return failed("This photo is no longer available.");
-  const input = captionInput.safeParse({ caption });
-  if (!input.success) return invalid(input.error);
+  const parsed = captionInput.safeParse(input);
+  if (!parsed.success) return invalid(parsed.error);
 
   await connectToDatabase();
   const result = await PhotoModel.updateOne(
     { _id: id.data, ownerId: viewerId },
-    { $set: { caption: input.data.caption } },
+    { $set: { caption: parsed.data.caption } },
   );
   return result.matchedCount === 1
     ? { ok: true }
@@ -289,7 +289,7 @@ export async function updateCaption(
 }
 ```
 
-`ActionResult`, `failed`, `invalid` and schemas such as `captionInput` are described in [errors-and-validation.md](errors-and-validation.md).
+`ActionResult`, `failed`, `invalid` and schemas such as `captionInput` are described in [errors-and-validation.md](errors-and-validation.md). [data-mutations.md](data-mutations.md) covers how changes are made.
 
 - **Put ownership in the write's own filter.** Don't load a document, compare owners, then write by `_id` alone.
 - **Validate that IDs are strings.** Server Action arguments can be objects, and `{ "$ne": null }` used as an ID would match other documents.
@@ -336,13 +336,18 @@ For a duplicate email, show "An account with this email already exists." This re
 
 ```ts
 // app/(auth)/actions.ts
-export async function login(formData: FormData): Promise<ActionResult> {
+export async function login(
+  input: LoginInput,
+  callbackUrl: string | null,
+): Promise<ActionResult> {
   return runAction(async () => {
+    const parsed = loginInput.safeParse(input);
+    if (!parsed.success) return invalid(parsed.error);
+
     try {
       await signIn("credentials", {
-        email: formData.get("email"),
-        password: formData.get("password"),
-        redirectTo: appPath(formData.get("callbackUrl")),
+        ...parsed.data,
+        redirectTo: appPath(callbackUrl),
       });
     } catch (error) {
       if (error instanceof AuthError && error.type === "CredentialsSignin") {
@@ -355,6 +360,7 @@ export async function login(formData: FormData): Promise<ActionResult> {
 }
 ```
 
+- The action checks the input's shape before calling `signIn`; `verifyCredentials` checks it again, because NextAuth's own login address skips the action.
 - The login form reads `callbackUrl` from the page's address when it is submitted. `appPath()` in `lib/app-path.ts` accepts only pages under `/app` on our own site. NextAuth's default `redirect` callback is a second check; don't replace it.
 
 ### Limiting attempts

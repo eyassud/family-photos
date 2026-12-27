@@ -31,7 +31,7 @@ export type AuthField = {
 };
 
 /** The form shared by login and signup. */
-export function AuthForm({
+export function AuthForm<Input>({
   fields,
   submitLabel,
   schema,
@@ -39,8 +39,8 @@ export function AuthForm({
 }: {
   fields: AuthField[];
   submitLabel: string;
-  schema: ZodType;
-  action: (formData: FormData) => Promise<ActionResult>;
+  schema: ZodType<Input>;
+  action: (input: Input) => Promise<ActionResult>;
 }) {
   const { id, formRef, problems, isPending, isInvalid, onSubmit, onChange } =
     useValidatedForm({ schema, action });

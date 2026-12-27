@@ -7,15 +7,25 @@ import { runAction } from "@/lib/actions/run-action";
 import { appPath } from "@/lib/app-path";
 import { clientIp } from "@/lib/client-ip";
 import { createUser } from "@/lib/data/users";
-import { failed, type ActionResult } from "@/lib/validation/result";
+import { failed, invalid, type ActionResult } from "@/lib/validation/result";
+import {
+  loginInput,
+  type LoginInput,
+  type SignupInput,
+} from "@/lib/validation/users";
 
-export async function login(formData: FormData): Promise<ActionResult> {
+export async function login(
+  input: LoginInput,
+  callbackUrl: string | null,
+): Promise<ActionResult> {
   return runAction(async () => {
+    const parsed = loginInput.safeParse(input);
+    if (!parsed.success) return invalid(parsed.error);
+
     try {
       await signIn("credentials", {
-        email: formData.get("email"),
-        password: formData.get("password"),
-        redirectTo: appPath(formData.get("callbackUrl")),
+        ...parsed.data,
+        redirectTo: appPath(callbackUrl),
       });
     } catch (error) {
       if (error instanceof AuthError && error.type === "CredentialsSignin") {
@@ -27,20 +37,15 @@ export async function login(formData: FormData): Promise<ActionResult> {
   });
 }
 
-export async function signup(formData: FormData): Promise<ActionResult> {
+export async function signup(input: SignupInput): Promise<ActionResult> {
   return runAction(async () => {
-    const email = formData.get("email");
-    const password = formData.get("password");
-    const result = await createUser(
-      { name: formData.get("name"), email, password },
-      clientIp(await headers()),
-    );
+    const result = await createUser(input, clientIp(await headers()));
     if (!result.ok) return result;
 
     try {
       await signIn("credentials", {
-        email,
-        password,
+        email: input.email,
+        password: input.password,
         redirectTo: appPath(null),
       });
     } catch (error) {

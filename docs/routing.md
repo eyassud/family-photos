@@ -210,7 +210,7 @@ Don't use parallel routes (`@folder`) or intercepting routes (`(.)folder`). [ui.
 
 ## 8. Route handlers
 
-Use a `route.ts` only for something that isn't a page, such as a file or a health check. Pages read data through `lib/data/` directly, and changes go through Server Actions.
+Use a `route.ts` only for something that isn't a page, such as a file or a health check. Pages read data through `lib/data/` directly, and changes go through [Server Actions](data-mutations.md).
 
 ```ts
 // app/app/photos/[photoId]/file/route.ts

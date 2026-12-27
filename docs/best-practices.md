@@ -195,13 +195,13 @@ Server Actions are public endpoints. Anyone can call one directly without openin
 ```ts
 "use server";
 
-export async function saveCaption(photoId: unknown, caption: unknown) {
+export async function updateCaptionAction(photoId: string, input: CaptionInput) {
   // updateCaption() checks the session, validates, and filters by owner.
-  return updateCaption(photoId, caption);
+  return runAction(() => updateCaption(photoId, input));
 }
 ```
 
-**Here:** the checks live in `lib/data/`, in this order: viewer, validation, then a query with the viewer's ID in its filter. The source's example takes a `userId` argument; ours never do. See [auth.md](auth.md#5-users-and-their-own-data).
+**Here:** the checks live in `lib/data/`, in this order: viewer, validation, then a query with the viewer's ID in its filter. The source's example takes a `userId` argument; ours never do. See [auth.md](auth.md#5-users-and-their-own-data) and [data-mutations.md](data-mutations.md).
 
 ### Never keep request data in module variables (`server-no-shared-module-state`)
 
@@ -343,7 +343,7 @@ return result;
 
 ## 4. Client-side data fetching
 
-**Here:** load data in Server Components and change it with Server Actions. Fetch from the browser only when neither works.
+**Here:** load data in Server Components and change it with [Server Actions](data-mutations.md). Fetch from the browser only to read data, when a Server Component can't.
 
 - **Don't fetch in `useEffect`** (`client-swr-dedup`). Each component instance sends its own request. The source recommends SWR, which shares requests and caches results. **Here:** SWR isn't installed. If a feature needs it, include it in the plan for approval.
 - **Share global event listeners** (`client-event-listeners`). If many instances of a component listen for the same `window` event, register one listener that notifies them all. The source uses `useSWRSubscription()` for this.

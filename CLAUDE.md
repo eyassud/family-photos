@@ -12,6 +12,7 @@ Before writing or changing any code, list the files in `docs/`, read every one r
 - `docs/ui.md`: read before any work on pages, components, styling, forms or user-facing text.
 - `docs/auth.md`: read before any work on login, sessions, routes under `/app`, Server Actions, route handlers or `lib/data/`.
 - `docs/errors-and-validation.md`: read before any work on forms, input validation, Zod schemas, Server Action results, error messages, error pages or logging.
+- `docs/data-mutations.md`: read before any work that creates, changes or deletes data, including Server Actions, forms and uploads.
 - `docs/routing.md`: read before adding, renaming, linking or protecting routes, or changing `proxy.ts`.
 - `docs/best-practices.md`: read before writing or reviewing components, data fetching, Server Actions or route handlers.
 

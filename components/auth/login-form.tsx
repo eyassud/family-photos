@@ -1,7 +1,7 @@
 "use client";
 
 import { login } from "@/app/(auth)/actions";
-import { loginInput } from "@/lib/validation/users";
+import { loginInput, type LoginInput } from "@/lib/validation/users";
 import { AuthForm, type AuthField } from "./auth-form";
 
 const fields: AuthField[] = [
@@ -16,10 +16,9 @@ const fields: AuthField[] = [
 
 // Read when submitting, so the page itself doesn't depend on the URL. The
 // server only accepts addresses under /app on this site.
-function loginAndReturn(formData: FormData) {
+function loginAndReturn(input: LoginInput) {
   const params = new URLSearchParams(window.location.search);
-  formData.set("callbackUrl", params.get("callbackUrl") ?? "");
-  return login(formData);
+  return login(input, params.get("callbackUrl"));
 }
 
 export function LoginForm() {

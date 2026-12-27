@@ -19,12 +19,12 @@ import { submit } from "@/lib/validation/submit";
  * Checks a form with its schema, sends it to a Server Action, and tracks the
  * problems to show. See docs/errors-and-validation.md.
  */
-export function useValidatedForm({
+export function useValidatedForm<Input>({
   schema,
   action,
 }: {
-  schema: ZodType;
-  action: (formData: FormData) => Promise<ActionResult>;
+  schema: ZodType<Input>;
+  action: (input: Input) => Promise<ActionResult>;
 }) {
   const id = useId();
   const formRef = useRef<HTMLFormElement>(null);
@@ -41,9 +41,10 @@ export function useValidatedForm({
     };
   }, []);
 
-  function check(form: HTMLFormElement): Problem[] {
-    const input = schema.safeParse(Object.fromEntries(new FormData(form)));
-    return input.success ? [] : invalid(input.error).problems;
+  // The only place FormData is used. Keeps one value per name, so forms with
+  // several checkboxes should build their input from state instead.
+  function parse(form: HTMLFormElement) {
+    return schema.safeParse(Object.fromEntries(new FormData(form)));
   }
 
   function showProblems(form: HTMLFormElement, next: Problem[]) {
@@ -60,16 +61,15 @@ export function useValidatedForm({
     if (isPending) return;
 
     const form = event.currentTarget;
-    const found = check(form);
-    if (found.length > 0) {
-      showProblems(form, found);
+    const input = parse(form);
+    if (!input.success) {
+      showProblems(form, invalid(input.error).problems);
       return;
     }
 
-    const formData = new FormData(form);
     setProblems([]);
     startTransition(async () => {
-      const result = await submit(() => action(formData));
+      const result = await submit(() => action(input.data));
       if (!result.ok) showProblems(form, result.problems);
     });
   }
@@ -79,9 +79,10 @@ export function useValidatedForm({
     const name = (event.target as unknown as HTMLInputElement).name;
     if (!problems.some(({ field }) => field === name)) return;
 
-    const current = check(event.currentTarget).find(
-      ({ field }) => field === name,
-    );
+    const input = parse(event.currentTarget);
+    const current = input.success
+      ? undefined
+      : invalid(input.error).problems.find(({ field }) => field === name);
     setProblems((previous) =>
       previous.flatMap((problem) =>
         problem.field === name ? (current ? [current] : []) : [problem],

@@ -31,6 +31,8 @@ export const signupInput = z.object({
     }),
 });
 
+export type SignupInput = z.infer<typeof signupInput>;
+
 // Doesn't mention the signup rules, which would help someone guessing.
 export const loginInput = z.object({
   email,
@@ -39,3 +41,5 @@ export const loginInput = z.object({
     .min(1, { error: "Enter your password." })
     .max(MAX_PASSWORD_LENGTH, { error: "Email or password is incorrect." }),
 });
+
+export type LoginInput = z.infer<typeof loginInput>;
