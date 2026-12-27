@@ -36,7 +36,8 @@ No test runner is configured.
 ## Current state
 
 - Signup, login, logout and the protection of `/app/*` work, using NextAuth with sessions stored in MongoDB.
-- `/app/photos` is a placeholder: it requires login but doesn't list photos. There is no app shell, photo storage, families or settings yet.
+- `/app/photos` is a placeholder: it requires login but doesn't list photos. There is no photo storage, families or settings yet.
+- Pages under `/app` share a top navbar with an account menu (name, email, Log out). It stands in for the sidebar shell planned in `docs/ui.md`.
 - `/` and `/app` redirect to `/app/photos`. `/api/health` pings the database (200 if reachable, 503 if not).
 - Mongoose models exist for families and photos, but nothing uses them yet.
 

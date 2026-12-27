@@ -1,6 +1,6 @@
 # UI specification
 
-How the Family Photos interface looks, behaves and is built. It covers every planned screen. Login and signup are built. `/app/photos` is a placeholder with a simple header instead of the app shell; everything else is still to be built.
+How the Family Photos interface looks, behaves and is built. It covers every planned screen. Login and signup are built. `/app/photos` is a placeholder with a top navbar instead of the sidebar app shell; everything else is still to be built.
 
 **Goals:** photos come first, the interface stays quiet, every task works on a phone, and it is always clear who can see a photo.
 
@@ -84,6 +84,8 @@ Write mobile styles first, then add breakpoints. Support widths from 320px up, a
 - **Long text:** truncate names in lists and show them in full on the detail page.
 
 ## 5. App shell
+
+**For now,** signed-in pages use a top navbar, `components/app-navbar.tsx`, with the app name and an account menu (`components/auth/user-menu.tsx`) containing Log out. The sidebar below is still the plan once there are more pages to link to. Move `UserMenu` into `SidebarFooter` then.
 
 Signed-in pages share one layout built from `SidebarProvider`, `Sidebar` (`collapsible="icon"`) and `SidebarInset`.
 

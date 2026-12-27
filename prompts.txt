@@ -74,3 +74,15 @@ Implement the complete authentication feature using NextAuth with credential-bas
 data-mutation.md file Prompt
 
 Create a data-mutations.md file in /docs that explains how data changes are handled in a production ready Next.js application. All data mutations should be performed only through Next.js Server Actions, with no client-side mutation logic or extra API routes. Avoid using the generic FormData type and instead rely on strongly typed inputs validated with Zod to ensure safety
+
+Navbar & Logout Prompt
+
+Generate a responsive navbar that shows the current logged in user profile with a dropdown containing a logout option
+
+Sub Agent Prompt:
+
+This sub agent is responsible for writing and validating unit tests for the application after feature development is completed. Its goal is to ensure that newly added or modified functionality works correctly in isolation.
+
+The agent should analyze the changes in the current feature branch, understand the feature logic, and create appropriate unit tests for utilities, services, helpers, and other isolated logic.
+
+This agent does not run automatically and must be manually invoked by the developer

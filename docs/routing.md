@@ -51,7 +51,7 @@ app/
 │   ├── login/page.tsx          /login
 │   └── signup/page.tsx         /signup
 ├── app/                        The /app URL segment
-│   ├── layout.tsx              App shell: sidebar and header
+│   ├── layout.tsx              App shell: navbar for now, later a sidebar
 │   ├── page.tsx                /app
 │   ├── error.tsx
 │   ├── not-found.tsx

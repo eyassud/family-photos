@@ -49,6 +49,7 @@ Without `AUTH_URL`, a production server rejects every session with an `Untrusted
 | `app/api/auth/[...nextauth]/route.ts` | `export const { GET, POST } = handlers;` |
 | `app/(auth)/actions.ts` | `login`, `signup` and `logout` Server Actions |
 | `lib/data/viewer.ts` | `getViewerId()` and `requireViewerId()` |
+| `lib/data/profile.ts` | `getProfile()`: the logged-in user's own name and email |
 | `lib/data/sessions.ts` | Create, check and delete sessions |
 | `lib/data/users.ts` | Check a password, create an account |
 | `lib/data/login-attempts.ts` | Count and limit login and signup attempts |
