@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import { FamilyModel } from "../lib/db/models/family";
+import { LoginAttemptModel } from "../lib/db/models/login-attempt";
 import { PhotoModel } from "../lib/db/models/photo";
 import { SessionModel } from "../lib/db/models/session";
 import { UserModel } from "../lib/db/models/user";
@@ -13,7 +14,13 @@ async function main() {
 
   await mongoose.connect(uri, { serverSelectionTimeoutMS: 5000 });
   try {
-    for (const model of [UserModel, SessionModel, FamilyModel, PhotoModel]) {
+    for (const model of [
+      UserModel,
+      SessionModel,
+      LoginAttemptModel,
+      FamilyModel,
+      PhotoModel,
+    ]) {
       await model.createIndexes();
       console.log(`${model.modelName}: indexes ready`);
     }

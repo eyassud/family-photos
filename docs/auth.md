@@ -1,6 +1,6 @@
 # Authentication and access control
 
-How people sign up, log in and stay logged in, and how the app keeps each person's data to themselves. **None of this is built yet**: `/login` and `/signup` are UI only.
+How people sign up, log in and stay logged in, and how the app keeps each person's data to themselves. Signup, login, logout and the protection of `/app` are built. Photos and families are not, so the examples that use them are still a plan.
 
 NextAuth handles login, session cookies and CSRF protection. Our own code decides what a logged-in user may see or change.
 
@@ -87,15 +87,17 @@ export const authConfig = {
 ```ts
 // auth.ts
 import "server-only";
-import NextAuth from "next-auth";
+import NextAuth, { AuthError, CredentialsSignin } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { authConfig } from "./auth.config";
-import { createSession, deleteSession, isSessionActive } from "./lib/data/sessions";
+import { clientIp } from "./lib/client-ip";
+import {
+  createSession,
+  deleteSession,
+  isSessionActive,
+} from "./lib/data/sessions";
 import { verifyCredentials } from "./lib/data/users";
-
-// Trustworthy only if the host's proxy sets this header itself.
-const clientIp = (headers: Headers) =>
-  headers.get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
+import { logError } from "./lib/log-error";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
@@ -130,6 +132,17 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       }
     },
   },
+  logger: {
+    // The default logger prints error messages, which can hold personal data.
+    error(error) {
+      // Wrong passwords are expected, and logged where they are checked.
+      if (error instanceof CredentialsSignin) return;
+      const cause = error.cause as { err?: unknown } | undefined;
+      // Not `name`, which is shortened in production builds.
+      const type = error instanceof AuthError ? error.type : "Error";
+      logError(`auth:${type}`, cause?.err ?? error);
+    },
+  },
 });
 ```
 
@@ -147,7 +160,7 @@ declare module "next-auth/jwt" {
 
 - `isSessionActive` must filter by `userId`, `tokenHash` and `expiresAt: { $gt: new Date() }`. MongoDB can take a minute or more to remove expired sessions.
 - Never copy data from the `jwt` callback's `session` argument into the token. The browser controls it.
-- If the database is down, session checks fail and nobody gets in. Keep it that way.
+- If the database is down, session checks fail and nobody gets in. Keep it that way. NextAuth treats the failure as logged out, so people see `/login` rather than an error page. Their cookie still works once the database is back.
 
 **Delete all of a user's sessions** when their password changes or their account is deleted. After a password change, log the current browser in again.
 
@@ -324,27 +337,25 @@ For a duplicate email, show "An account with this email already exists." This re
 ```ts
 // app/(auth)/actions.ts
 export async function login(formData: FormData): Promise<ActionResult> {
-  try {
-    await signIn("credentials", {
-      email: formData.get("email"),
-      password: formData.get("password"),
-      redirectTo: String(formData.get("callbackUrl") || "/app/photos"),
-    });
-  } catch (error) {
-    if (error instanceof AuthError) {
-      if (error.type === "CredentialsSignin") {
+  return runAction(async () => {
+    try {
+      await signIn("credentials", {
+        email: formData.get("email"),
+        password: formData.get("password"),
+        redirectTo: appPath(formData.get("callbackUrl")),
+      });
+    } catch (error) {
+      if (error instanceof AuthError && error.type === "CredentialsSignin") {
         return failed("Email or password is incorrect.");
       }
-      logError("login", error);
-      return failed("Something went wrong on our side. Try again.");
+      throw error; // Includes the redirect after a successful login.
     }
-    throw error; // A successful login redirects by throwing.
-  }
-  return { ok: true };
+    return { ok: true };
+  });
 }
 ```
 
-- Pass `callbackUrl` from the page to the action in a hidden field. NextAuth's default `redirect` callback only allows addresses on our own site; don't replace it.
+- The login form reads `callbackUrl` from the page's address when it is submitted. `appPath()` in `lib/app-path.ts` accepts only pages under `/app` on our own site. NextAuth's default `redirect` callback is a second check; don't replace it.
 
 ### Limiting attempts
 
@@ -400,7 +411,7 @@ function attemptKey(name: string, window: number) {
 ```
 
 - **Check limits inside `verifyCredentials`, not in the login action.** `/api/auth/callback/credentials` also accepts logins and skips the action.
-- Call `countAttempt` for all three login limits before checking the password, so attempts sent at the same time can't slip through. After a successful login, call `uncountAttempt` for each, so only failures count.
+- Count each login limit before checking the password, so attempts sent at the same time can't slip through. Count them in the order above and stop at the first one passed. Otherwise one person's blocked attempts would use up the email's limit and lock out its owner everywhere. After a successful login, call `uncountAttempt` for each, so only failures count.
 - Over the limit, return `null` without checking the password. The person sees the usual "Email or password is incorrect."
 - The `LoginAttempt` model has `key`, `count` and `expiresAt`. It needs a unique index on `key`, a TTL index on `expiresAt`, and the same plugins as the other models, with `key` as its scope. Add it to `scripts/create-indexes.ts`.
 - Take the IP address from `x-forwarded-for` on the `request` passed to `authorize`. In production, the host's proxy must set that header itself, or anyone can fake it.

@@ -66,3 +66,11 @@ Create an errors-and-validation.md file in /docs that explains how errors and va
 security.md file Prompt
 
 Create a security.md file in /docs that documents security best practices for this project, with strong emphasis on never hardcoding secret keys, API tokens, or credentials, never committing environment variables to GitHub, and never exposing sensitive data in client-side code or logs. Explain proper environment variable management, secret storage, and safe deployment practices
+
+feature/authentication Prompt
+
+Implement the complete authentication feature using NextAuth with credential-based login and signup. The implementation should be clean and production ready
+
+data-mutation.md file Prompt
+
+Create a data-mutations.md file in /docs that explains how data changes are handled in a production ready Next.js application. All data mutations should be performed only through Next.js Server Actions, with no client-side mutation logic or extra API routes. Avoid using the generic FormData type and instead rely on strongly typed inputs validated with Zod to ensure safety

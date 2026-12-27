@@ -34,10 +34,10 @@ No test runner is configured.
 
 ## Current state
 
-- `/login` and `/signup` are UI only; submitting does nothing yet.
-- `/api/health` pings the database (200 if reachable, 503 if not).
-- `/` and the metadata in `app/layout.tsx` are still `create-next-app` placeholders.
-- Mongoose models exist for users, sessions, families and photos, but nothing uses them yet: there is no auth, data access layer, or photo storage.
+- Signup, login, logout and the protection of `/app/*` work, using NextAuth with sessions stored in MongoDB.
+- `/app/photos` is a placeholder: it requires login but doesn't list photos. There is no app shell, photo storage, families or settings yet.
+- `/` and `/app` redirect to `/app/photos`. `/api/health` pings the database (200 if reachable, 503 if not).
+- Mongoose models exist for families and photos, but nothing uses them yet.
 
 ## Architecture notes
 
@@ -53,16 +53,16 @@ Next.js 16 App Router, React 19, strict TypeScript, Tailwind CSS 4. The `@/*` im
 
 The relevant guides are `app/getting-started/caching.md`, `app/guides/migrating-to-cache-components.md`, and `app/guides/preserving-ui-state.md` under `node_modules/next/dist/docs/`.
 
-**Database.** MongoDB through Mongoose. Copy `.env.example` to `.env.local` to set `MONGODB_URI`; it is only needed at runtime, not for builds. Always `await connectToDatabase()` from `lib/db/connect.ts` before using Mongoose: it shares one connection, and command buffering is off, so queries made before connecting throw. Queries that must be fresh per request go in a component inside `<Suspense>`; results shared between users can use `use cache`.
+**Database.** MongoDB through Mongoose. Copy `.env.example` to `.env.local` and set `MONGODB_URI`, `AUTH_SECRET` and `AUTH_URL`; they are only needed at runtime, not for builds. Always `await connectToDatabase()` from `lib/db/connect.ts` before using Mongoose: it shares one connection, and command buffering is off, so queries made before connecting throw. Queries that must be fresh per request go in a component inside `<Suspense>`; results shared between users can use `use cache`.
 
 **Data isolation.** Data is private to its owner, except photos shared with families through `Photo.familyIds`.
 
 - Every query on the models in `lib/db/models/` must filter by a scope field (for example `ownerId` or `familyIds` on photos) or `requireScope` throws. `findById` therefore fails on everything but users.
-- That only proves a filter exists. Query models only from `lib/data/` (not built yet), which must mark itself `server-only`, take the user ID from the session rather than user input, and return plain objects.
+- That only proves a filter exists. Query models only from `lib/data/`, which must mark itself `server-only`, take the user ID from the session rather than user input, and return plain objects.
 - Only a photo's owner may edit, delete or share it, and only with families they belong to. Show family members only the shared families they are in. When someone leaves a family, `$pull` it from their photos.
 - Array rules (size limits, duplicates, owner membership) are not checked on `$push`, `$addToSet` or `$pull`; put them in the update's filter.
 - `bulkWrite` updates skip validators.
 - Local MongoDB is standalone, so transactions are unavailable.
 - Models are reused across hot reloads; restart the dev server after changing a schema.
 
-**Styling.** Tailwind runs through the `@tailwindcss/turbopack` loader rule in `next.config.ts`; there is no PostCSS or `tailwind.config` file. Theme tokens are defined in `app/globals.css` with `@theme inline`, backed by CSS variables that switch on `prefers-color-scheme`.
+**Styling.** Tailwind runs through the `@tailwindcss/turbopack` loader rule in `next.config.ts`; there is no PostCSS or `tailwind.config` file. Theme tokens are defined in `app/globals.css` with `@theme inline`, backed by CSS variables that switch on the `.dark` class, which `next-themes` sets.

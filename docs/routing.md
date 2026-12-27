@@ -1,6 +1,6 @@
 # Routing
 
-How URLs, folders and navigation work in this project. It uses the Next.js 16 App Router, where folders define routes. Only `/`, `/login`, `/signup` and `/api/health` exist so far; the rest is the plan to build to.
+How URLs, folders and navigation work in this project. It uses the Next.js 16 App Router, where folders define routes. The photo, family and settings routes don't exist yet, except `/app/photos`, which is a placeholder. The rest is built.
 
 [auth.md](auth.md) defines login and access checks, and [ui.md](ui.md) defines what each screen shows. This file covers where routes live and how they are named, protected and linked.
 

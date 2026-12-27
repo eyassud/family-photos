@@ -1,6 +1,6 @@
 # UI specification
 
-How the Family Photos interface looks, behaves and is built. It covers every planned screen. Login and signup exist as UI only and will be rebuilt to match; everything else is still to be built.
+How the Family Photos interface looks, behaves and is built. It covers every planned screen. Login and signup are built. `/app/photos` is a placeholder with a simple header instead of the app shell; everything else is still to be built.
 
 **Goals:** photos come first, the interface stays quiet, every task works on a phone, and it is always clear who can see a photo.
 
@@ -131,7 +131,7 @@ A centered `Card` on a plain background, with the app name above it.
 - **Failed login:** a destructive `Alert` above the form: "Email or password is incorrect." Never say which one was wrong.
 - **Footer:** a link to the other form. There is no password reset, so don't add a "Forgot password?" link.
 
-This replaces everything in `components/auth/`, including the photo illustration. Keep three existing behaviors: `method="post"`, clearing the form when the route is hidden, and masking the password again when the route is hidden.
+Keep three behaviors: `method="post"`, clearing the form when the route is hidden, and masking the password again when the route is hidden.
 
 ### My photos
 

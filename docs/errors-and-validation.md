@@ -1,6 +1,6 @@
 # Errors and validation
 
-How the app checks input, and what people see when something goes wrong. **None of this is built yet.** Function and file names here are the plan to build to.
+How the app checks input, and what people see when something goes wrong. The shared parts are built and used by login and signup. Examples about families and photos are still a plan.
 
 [auth.md](auth.md) covers access checks, [ui.md](ui.md) covers components and wording, and [routing.md](routing.md) covers where error files live.
 
@@ -193,7 +193,7 @@ export async function runAction(
 ```
 
 - `unstable_rethrow` must be the first line of the `catch`. Without it, an expired session shows an error instead of going to `/login`. Its name means the API may change, so check it when upgrading Next.js.
-- Every action uses `runAction`. Login has its own `catch`, shown in [auth.md](auth.md#login), because it must recognize NextAuth's errors.
+- Every action uses `runAction`. Login and signup also have a `catch` inside it, shown in [auth.md](auth.md#login), to recognize NextAuth's errors.
 
 ## 5. Showing errors
 
@@ -335,7 +335,7 @@ export async function submit(
 - **Use `useId` for IDs.** Hidden pages stay in the document, so fixed IDs can clash.
 - **Clear problems when the route is hidden**, in a `useLayoutEffect` cleanup. See [ui.md](ui.md#10-nextjs-behavior).
 
-Extract the shared parts into a hook when the second form is built.
+These shared parts are in `useValidatedForm` in `hooks/use-validated-form.ts`. Use it for every form rather than copying the example.
 
 ## 7. Page errors
 

@@ -1,4 +1,6 @@
-import { PhotoStack } from "@/components/auth/photo-stack";
+import { Suspense } from "react";
+import { redirect } from "next/navigation";
+import { getViewerId } from "@/lib/data/viewer";
 
 export default function AuthLayout({
   children,
@@ -6,19 +8,18 @@ export default function AuthLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="grid flex-1 font-sans lg:grid-cols-2">
-      <main className="flex flex-col px-6 py-8 sm:px-10">
-        <p className="text-base font-semibold tracking-tight">Family Photos</p>
-        <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-12">
-          {children}
-        </div>
-      </main>
-      <aside
-        aria-hidden="true"
-        className="hidden items-center justify-center overflow-hidden bg-emerald-900 lg:flex dark:bg-emerald-950"
-      >
-        <PhotoStack />
-      </aside>
-    </div>
+    <main className="mx-auto flex min-h-svh w-full max-w-sm flex-col justify-center gap-6 p-4 md:p-6">
+      <Suspense fallback={null}>
+        <RedirectIfLoggedIn />
+      </Suspense>
+      <p className="text-center text-lg font-semibold">Family Photos</p>
+      {children}
+    </main>
   );
+}
+
+// For convenience only, so it is fine that layouts don't run every time.
+async function RedirectIfLoggedIn() {
+  if (await getViewerId()) redirect("/app/photos");
+  return null;
 }
