@@ -18,5 +18,18 @@ export default defineConfig({
     environment: "node",
     include: ["**/*.test.{ts,tsx}"],
     exclude: ["**/node_modules/**", ".next/**", ".history/**"],
+    coverage: {
+      provider: "v8",
+      reporter: ["text", "html"],
+      // Listed so that files no test loads still appear, at 0%.
+      include: [
+        "lib/**/*.ts",
+        "auth.ts",
+        "auth.config.ts",
+        "app/**/actions.ts",
+        "app/**/route.ts",
+      ],
+      exclude: ["**/*.test.ts"],
+    },
   },
 });

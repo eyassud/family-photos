@@ -17,7 +17,12 @@ How unit tests are written and run. They use [Vitest](https://vitest.dev) and co
 npm test                              # every test, once
 npm test -- lib/app-path.test.ts      # one file
 npx vitest                            # rerun on every change
+npm run test:coverage                 # every test, with a coverage report
 ```
+
+The coverage report prints in the terminal and is saved to `coverage/index.html`, which Git ignores. It includes logic files that no test loads, and leaves out pages, components and hooks. There is no minimum percentage. The files it covers are listed in `vitest.config.mts`.
+
+Keep `vitest` and `@vitest/coverage-v8` on the same version when upgrading.
 
 ## 3. What not to unit test
 

@@ -28,6 +28,7 @@ npm run lint     # ESLint over the whole repo; `npm run lint -- <path>` for one 
 
 npm test                             # unit tests, once
 npm test -- lib/app-path.test.ts     # one test file
+npm run test:coverage                # unit tests with a coverage report in coverage/
 
 npm run db:indexes  # create MongoDB collections and indexes; run once per environment and after index changes
 
