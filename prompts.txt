@@ -48,4 +48,14 @@ Create an auth.md file in /docs for a Next.js app that has a secure authenticati
 
 ai-workflow.md file Prompt
 
-Create an ai-workflow.md in /docs file that defines how AI assisted development should work in this project. The workflow must require proposing a clear technical plan, architecture, and implementation steps before writing any code. The AI should wait for explicit approval before generating code
+Create an ai-workflow.md in /docs file that defines how AI assisted development should work in this project. The workflow must require proposing a clear technical plan, architecture, and implementation steps before writing any code. The AI should wait for explicit approval before generating code.
+
+
+best-practices.md file Prompt
+
+Create a best-practices.md file based strictly on the React and Next.js best practices documented in this repository: https://github.com/vercel-labs/agent-skills/blob/main/skills/react-best-practices/reference.md Read and follow the guidance from this source and adapt it for a production-ready Next.js application
+
+routing.md file Prompt
+
+Create a routing.md file in /docs that explains how routing is done in a Next.js application using the App Router. All routing should follow Next.js conventions and best practices, with clear, predictable folder and route naming based on resources and features. Assume that all routes under /app/* are protected and can only be accessed by authenticated users, with route protection enforced through Next.js middleware/proxy
+    

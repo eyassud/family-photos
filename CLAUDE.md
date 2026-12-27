@@ -11,6 +11,8 @@ Before writing or changing any code, list the files in `docs/`, read every one r
 - `docs/ai-workflow.md`: read before any code change. Propose a plan and wait for explicit approval before writing code.
 - `docs/ui.md`: read before any work on pages, components, styling, forms or user-facing text.
 - `docs/auth.md`: read before any work on login, sessions, routes under `/app`, Server Actions, route handlers or `lib/data/`.
+- `docs/routing.md`: read before adding, renaming, linking or protecting routes, or changing `proxy.ts`.
+- `docs/best-practices.md`: read before writing or reviewing components, data fetching, Server Actions or route handlers.
 
 When adding a file to `docs/`, add it to this list.
 
